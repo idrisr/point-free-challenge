@@ -20,7 +20,9 @@ The checks compare results on sample inputs. You enforce the vocabulary and poin
 
 ## Print all 40 exercises
 
-[Download the worksheet](point-free.pdf) or build it with `pdflatex point-free.tex`. Print double-sided on five sheets of US Letter paper.
+[Download the latest main-branch artifact (ZIP)](https://nightly.link/idrisr/point-free-challenge/workflows/worksheet/main/point-free.zip) · [Build history](https://github.com/idrisr/point-free-challenge/actions/workflows/worksheet.yml) · [View the original PDF](point-free.pdf)
+
+Run `nix build` from the repository root to generate `result/point-free.pdf` locally. Print double-sided on five sheets of US Letter paper.
 
 | Round | Skill |
 |---|---|

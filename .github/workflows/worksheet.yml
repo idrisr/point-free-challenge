@@ -1,0 +1,26 @@
+name: Build worksheet
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+      - name: Compile worksheet
+        run: nix build --no-update-lock-file --print-build-logs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: point-free
+          path: result/point-free.pdf
+          if-no-files-found: error
