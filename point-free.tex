@@ -1,0 +1,110 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.8in]{geometry}
+\usepackage{xcolor,amsmath}
+\definecolor{ink}{HTML}{165957}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\newcommand{\sheet}[2]{\clearpage
+{\sffamily\small\color{ink}THE DAO OF FUNCTIONAL PROGRAMMING\hfill POINT-FREE PRACTICE\quad /\quad \thepage}\par
+\vspace{13pt}{\huge #1}\par\vspace{8pt}#2\par\vspace{12pt}}
+\newcommand{\linework}{\par\vspace{19pt}{\color{black!25}\hrule height .35pt}}
+\newcommand{\task}[1]{\vfill{\large\ttfamily #1}\linework\linework\linework\linework}
+\newcommand{\setpage}[2]{\sheet{#1}{#2\par\smallskip
+{\small\sffamily\color{ink}Infer the type. Eliminate the parameters. Expand back to check.}}}
+\begin{document}
+\sheet{Point-free programming}{Forty Haskell exercises and a final combinator challenge.}
+\subsection*{How to use the worksheet}
+Treat each definition independently. Keep free functions such as \texttt{f} and \texttt{g} fixed.
+Write their assumed types and the type of the definition. Remove one parameter at a time, starting on the right. Check by applying the result to the original arguments.
+\subsection*{Worked example}
+Assume \texttt{p :: b -> c} and \texttt{q :: a -> b}. Then \texttt{r :: a -> c}.
+\begin{verbatim}
+    r x = p (q x)
+        = (p . q) x       -- definition of (.)
+    r   = p . q           -- eta reduction
+\end{verbatim}
+The rule $\lambda x.\,F\,x \equiv_\eta F$ requires $x$ to be absent from the free variables of $F$. Use the total-function model throughout.
+\subsection*{Combinators at a glance}
+\begin{verbatim}
+    id x           = x
+    (f . g) x      = f (g x)
+    f $ x          = f x
+    flip f x y     = f y x
+    const x y      = x
+    join f x       = f x x
+    (f <*> g) x    = f x (g x)
+    curry f x y    = f (x, y)
+    uncurry f (x,y) = f x y
+\end{verbatim}
+Here \texttt{join} (from \texttt{Control.Monad}) and \texttt{<*>} specialize to functions.
+\subsection*{Operator sections}
+\begin{verbatim}
+    (f .) h = f . h             (. f) h = h . f
+\end{verbatim}
+\setpage{Bluebird}{Composition. Follow the result of each function into the next.}
+\task{a x = f x}
+\task{b x = f (g x)}
+\task{c x = f (g (h x))}
+\task{d x = f (f x)}
+\task{e x = f (g (f x))}
+\setpage{Blackbird}{Higher arity. Which intermediate results are themselves functions?}
+\task{a x y = f (g x y)}
+\task{b x y = f x (g y)}
+\task{c x y = f (g (h x y))}
+\task{d x y z = f (g x y z)}
+\task{e x y z = f (g x y) z}
+\setpage{Cardinal}{Permutation. Track the order in which the arguments reach \texttt{f}.}
+\task{a x y = f y x}
+\task{b x y = f (g y) x}
+\task{c x y = f y (g x)}
+\task{d x y z = f z x y}
+\task{e x y z = f z y x}
+\setpage{Kestrel}{Elimination. Mark the unused arguments. Take \texttt{42} to have type \texttt{Int}.}
+\task{a x = 42}
+\task{b x y = x}
+\task{c x y = y}
+\task{d x y = f x}
+\task{e x y z = f x z}
+\setpage{Warbler}{Duplication. Count the occurrences of \texttt{x} on the right.}
+\task{a x = f x x}
+\task{b x = f (g x) x}
+\task{c x = f x (g x)}
+\task{d x = f (g x) (g x)}
+\task{e x = f x x x}
+\setpage{Starling}{Distribution. Which branches share an input?}
+\task{a x = f x (g x)}
+\task{b x = f (g x) (h x)}
+\task{c x = f (g (h x)) (k x)}
+\task{d x y = f (g x) (h y)}
+\task{e x y = f (g x y) (h x y)}
+\setpage{Higher-order functions}{Eliminate the function parameters too. Keep the named list operations.}
+\task{a f xs = sum (map f xs)}
+\task{b f xs = reverse (map f xs)}
+\task{c f xs = map f (reverse xs)}
+\task{d f p xs = map f (filter p xs)}
+\task{e f g xs = map f (map g xs)}
+\setpage{Composition on hom-sets}{Write the domain and codomain of each section before composing.}
+\task{a h = g . (f . h)}
+\task{b h = (h . f) . g}
+\task{c h = g . h . f}
+\task{d h k = g . (h . k)}
+\task{e h k = (h . f) . k}
+\sheet{Final challenge: only $S$ and $K$}{Work in untyped combinatory logic. Application associates to the left.}
+\[
+ S\,f\,g\,x = f\,x\,(g\,x) \qquad K\,x\,y=x
+\]
+Eliminate the innermost binder first. Write $[x]M$ for the translation of $\lambda x.M$.
+\[
+ [x]x=S\,K\,K \qquad [x]M=K\,M\quad(x\text{ not free in }M)
+\]
+\[
+ [x](M\,N)=S\,([x]M)\,([x]N)
+\]
+Translate each bird using only $S$, $K$ and application. Check by supplying arguments.
+\task{$I\,x=x$}
+\task{$B\,f\,g\,x=f\,(g\,x)$}
+\task{$C\,f\,x\,y=f\,y\,x$}
+\task{$W\,f\,x=f\,x\,x$}
+\vfill
+\textit{Extension.} Repeat for all forty exercises. Bind free functions first and keep list operations and literals as constants, or supply their encodings for a pure $S,K$ term.
+\end{document}
